@@ -1,0 +1,9 @@
+[submodule "dep/xxasm"]
+	path = dep/xxasm
+	url = https://github.com/horsicq/xxasm
+[submodule "dep/cdisasm"]
+	path = dep/cdisasm
+	url = https://github.com/horsicq/cdisasm
+[submodule "dep/xxfclib"]
+	path = dep/xxfclib
+	url = https://github.com/horsicq/xxfclib
