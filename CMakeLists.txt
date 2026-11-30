@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(CXAsm
     VERSION 0.1.0
-    DESCRIPTION "Pure C flat-binary x86, Arm, MIPS, M68K, PowerPC and SPU assembler console"
+    DESCRIPTION "Pure C flat-binary x86, Arm, MIPS, M68K, PowerPC, SPU, MOS65XX, Z80 and M680X assembler console"
     LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
@@ -72,6 +72,9 @@ if(NOT TARGET xxasm::xxasm)
         set(XXASM_ENABLE_M68K ON)
         set(XXASM_ENABLE_PPC ON)
         set(XXASM_ENABLE_SPU ON)
+        set(XXASM_ENABLE_MOS65XX ON)
+        set(XXASM_ENABLE_Z80 ON)
+        set(XXASM_ENABLE_M680X ON)
         add_subdirectory("${source_dir}"
             "${CMAKE_CURRENT_BINARY_DIR}/deps/xxasm" EXCLUDE_FROM_ALL)
     endfunction()
@@ -133,11 +136,11 @@ unset(_cxa_dep_dir)
 if(BUILD_TESTING)
     add_test(NAME cxasm.help COMMAND CXAsm --help)
     set_tests_properties(cxasm.help PROPERTIES
-        PASS_REGULAR_EXPRESSION "CXAsm.*${CXASM_APPLICATION_NAME}")
+        PASS_REGULAR_EXPRESSION "CXAsm.*${CXASM_APPLICATION_NAME}.*6502.*65816.*z80.*sm83.*6809")
     add_test(NAME cxasm.version COMMAND CXAsm --version)
     set_tests_properties(cxasm.version PROPERTIES
         PASS_REGULAR_EXPRESSION
-            "${CXASM_APPLICATION_NAME} ${CXASM_APPLICATION_VERSION}.*xxasm 0[.]8[.]0.*PPC on, SPU on.*cdisasm 12[.]20[.]0")
+            "${CXASM_APPLICATION_NAME} ${CXASM_APPLICATION_VERSION}.*xxasm 0[.]9[.]0.*PPC on, SPU on, MOS65XX on, Z80 on, M680X on.*cdisasm 12[.]21[.]0")
     add_test(NAME cxasm.architectures COMMAND CXAsm --list-architectures)
     set_tests_properties(cxasm.architectures PROPERTIES
         PASS_REGULAR_EXPRESSION "x86-16.*spu.*cell-spu.*spu12-dp.*ppc32.*ppc64.*power7.*power10.*vle.*a2.*a2qpx.*e500mc.*e5500.*e6500.*476.*460ex.*403gcx.*power .*power2.*e200z425bn3.*e200z710n3.*e200z0.*e200z0h.*e200z3.*e200z4.*e200z6.*e200z7.*m68000.*cpu32.*arm64.*mips32r6.*nanomips")
@@ -319,6 +322,122 @@ if(BUILD_TESTING)
         COMMAND CXAsm -a spu12-dp -f hexstr -e "dfceq $1,$2,$3")
     set_tests_properties(cxasm.spu12_dp PROPERTIES
         PASS_REGULAR_EXPRESSION "^7860C101\n$")
+    # Manufacturer core maps; indexed exact selectors retain displacement width.
+    foreach(_cpu IN ITEMS 6800 6801 6803 hd6301 hd6303 68hc11 68hc12)
+        add_test(NAME cxasm.m680x_${_cpu} COMMAND CXAsm -a ${_cpu} -f hexstr -e "ldaa #$12" -e ".dw $3456")
+        set_tests_properties(cxasm.m680x_${_cpu} PROPERTIES PASS_REGULAR_EXPRESSION "^86123456\n$")
+    endforeach()
+    foreach(_cpu IN ITEMS 6805 68hc05 68hc08 68hcs08)
+        add_test(NAME cxasm.m680x_${_cpu} COMMAND CXAsm -a ${_cpu} -f hexstr -e "lda #$12" -e ".dw $3456")
+        set_tests_properties(cxasm.m680x_${_cpu} PROPERTIES PASS_REGULAR_EXPRESSION "^A6123456\n$")
+    endforeach()
+    add_test(NAME cxasm.m680x_6809 COMMAND CXAsm -a 6809 -f hexstr
+        -e "lda.opa6.pb84 ,x" -e "lda.opa6.pb00 0,x" -e "lda.opa6.pb88 0,x" -e "lda.opa6.pb89 0,x")
+    set_tests_properties(cxasm.m680x_6809 PROPERTIES PASS_REGULAR_EXPRESSION "^A684A600A68800A6890000\n$")
+    add_test(NAME cxasm.m680x_dp COMMAND CXAsm -a 6809 -f hexstr -e ".dp $12" -e "lda <$1234" -e "lda >$1234")
+    set_tests_properties(cxasm.m680x_dp PROPERTIES PASS_REGULAR_EXPRESSION "^9634B61234\n$")
+    add_test(NAME cxasm.m680x_architectures COMMAND CXAsm --list-architectures)
+    set_tests_properties(cxasm.m680x_architectures PROPERTIES PASS_REGULAR_EXPRESSION "6800.*6801.*6803.*hd6301.*hd6303.*6805.*68hc05.*68hc08.*68hcs08.*6809.*68hc11.*68hc12")
+    # Manufacturer-backed Z80-family encodings, including indexed-CB byte order.
+    add_test(NAME cxasm.z80 COMMAND CXAsm -a z80 -f hexstr -e "ld a,0x12" -e "bit 0,(ix-2)" -e "ex af,af'")
+    set_tests_properties(cxasm.z80 PROPERTIES PASS_REGULAR_EXPRESSION "^3E12DDCBFE4608\n$")
+    add_test(NAME cxasm.intel8080 COMMAND CXAsm -a 8080 -f hexstr -e ".syntax intel" -e "mvi a,0x12" -e "lxi h,0x3456" -e "mov m,a")
+    set_tests_properties(cxasm.intel8080 PROPERTIES PASS_REGULAR_EXPRESSION "^3E1221563477\n$")
+    add_test(NAME cxasm.intel8085 COMMAND CXAsm -a 8085 -f hexstr -e "rim" -e "sim")
+    set_tests_properties(cxasm.intel8085 PROPERTIES PASS_REGULAR_EXPRESSION "^2030\n$")
+    add_test(NAME cxasm.z180 COMMAND CXAsm -a z180 -f hexstr -e "mlt bc" -e "tst 0x12" -e "slp")
+    set_tests_properties(cxasm.z180 PROPERTIES PASS_REGULAR_EXPRESSION "^ED4CED6412ED76\n$")
+    add_test(NAME cxasm.hd64180 COMMAND CXAsm -a hd64180 -f hexstr -e "mlt de" -e "in0 a,(0x12)")
+    set_tests_properties(cxasm.hd64180 PROPERTIES PASS_REGULAR_EXPRESSION "^ED5CED3812\n$")
+    add_test(NAME cxasm.sm83 COMMAND CXAsm -a sm83 -f hexstr -e "stop" -e "swap a" -e "ldh (0x12),a" -e "ld hl,sp-2")
+    set_tests_properties(cxasm.sm83 PROPERTIES PASS_REGULAR_EXPRESSION "^1000CB37E012F8FE\n$")
+    add_test(NAME cxasm.z80_architectures COMMAND CXAsm --list-architectures)
+    set_tests_properties(cxasm.z80_architectures PROPERTIES PASS_REGULAR_EXPRESSION "z80.*z80-undoc.*8080.*8085.*z180.*hd64180.*sm83")
+    # MOS/WDC manufacturer opcode maps; declarations do not emit REP/SEP.
+    add_test(NAME cxasm.mos6502
+        COMMAND CXAsm -a 6502 -f hexstr -e "lda #$12" -e "sta z:$34" -e "brk #$56")
+    set_tests_properties(cxasm.mos6502 PROPERTIES PASS_REGULAR_EXPRESSION "^A91285340056\n$")
+    # Community-documented, not manufacturer-documented NMOS/Z80 profiles.
+    add_test(NAME cxasm.mos6502_undoc
+        COMMAND CXAsm -a 6502-undoc -f hexstr -e "slo z:$12" -e "lax z:$34" -e "jam.op02")
+    set_tests_properties(cxasm.mos6502_undoc PROPERTIES PASS_REGULAR_EXPRESSION "^0712A73402\n$")
+    add_test(NAME cxasm.mos6510_alias
+        COMMAND CXAsm -a 6510 -f hexstr -e "sbc.opeb #$12" -e "nop.op1a")
+    set_tests_properties(cxasm.mos6510_alias PROPERTIES PASS_REGULAR_EXPRESSION "^EB121A\n$")
+    add_test(NAME cxasm.z80_undoc
+        COMMAND CXAsm -a z80-undoc -f hexstr -e "ld ixh,0x12" -e "sll b" -e "rlc (iy-2),c")
+    set_tests_properties(cxasm.z80_undoc PROPERTIES PASS_REGULAR_EXPRESSION "^DD2612CB30FDCBFE01\n$")
+    add_test(NAME cxasm.z80_undoc_mirrors
+        COMMAND CXAsm -a z80-undoc -f hexstr -e "neg.oped4c" -e "retn.oped55" -e "im.oped76 1" -e "nop.opdd00")
+    set_tests_properties(cxasm.z80_undoc_mirrors PROPERTIES PASS_REGULAR_EXPRESSION "^ED4CED55ED76DD00\n$")
+    add_test(NAME cxasm.z80_undoc_io
+        COMMAND CXAsm -a z80-undoc -f hexstr -e "out (c),0" -e "in f,(c)" -e "in (c)")
+    set_tests_properties(cxasm.z80_undoc_io PROPERTIES PASS_REGULAR_EXPRESSION "^ED71ED70ED70\n$")
+    add_test(NAME cxasm.mos65c02
+        COMMAND CXAsm -a 65c02 -f hexstr -e "stz z:$12" -e "bra *")
+    set_tests_properties(cxasm.mos65c02 PROPERTIES PASS_REGULAR_EXPRESSION "^641280FE\n$")
+    add_test(NAME cxasm.mos_r65c02
+        COMMAND CXAsm -a r65c02 -f hexstr -e "rmb0 z:$12" -e "bbs7 z:$34,*")
+    set_tests_properties(cxasm.mos_r65c02 PROPERTIES PASS_REGULAR_EXPRESSION "^0712FF34FD\n$")
+    add_test(NAME cxasm.mos_w65c02
+        COMMAND CXAsm -a w65c02s -f hexstr -e "wai" -e "stp" -e "nop.op02 #$12")
+    set_tests_properties(cxasm.mos_w65c02 PROPERTIES PASS_REGULAR_EXPRESSION "^CBDB0212\n$")
+    foreach(_m IN ITEMS 8 16)
+        foreach(_x IN ITEMS 8 16)
+            if(_m EQUAL 16)
+                set(_a_value "$1234")
+                set(_a_bytes "A93412")
+            else()
+                set(_a_value "$12")
+                set(_a_bytes "A912")
+            endif()
+            if(_x EQUAL 16)
+                set(_x_value "$5678")
+                set(_x_bytes "A27856")
+            else()
+                set(_x_value "$56")
+                set(_x_bytes "A256")
+            endif()
+            add_test(NAME cxasm.mos65816_m${_m}_x${_x}
+                COMMAND CXAsm -a 65816 -f hexstr -e ".native" -e ".a${_m}" -e ".i${_x}"
+                    -e "lda #${_a_value}" -e "ldx #${_x_value}" -e "rep #$30" -e "mvn $12,$34")
+            set_tests_properties(cxasm.mos65816_m${_m}_x${_x} PROPERTIES
+                PASS_REGULAR_EXPRESSION "^${_a_bytes}${_x_bytes}C230543412\n$")
+        endforeach()
+    endforeach()
+    add_test(NAME cxasm.mos65802
+        COMMAND CXAsm -a 65802 -f hexstr -e ".native" -e ".a16" -e "lda #$1234" -e "jml f:$123456")
+    set_tests_properties(cxasm.mos65802 PROPERTIES PASS_REGULAR_EXPRESSION "^A934125C563412\n$")
+    add_test(NAME cxasm.mos_architectures COMMAND CXAsm --list-architectures)
+    set_tests_properties(cxasm.mos_architectures PROPERTIES PASS_REGULAR_EXPRESSION "6502.*6502-undoc.*65c02.*r65c02.*w65c02s.*65816.*65802.*65ce02.*huc6280")
+    # CSG65CE02 datasheet and Hudson HuC6280 software manual.
+    add_test(NAME cxasm.mos65ce02
+        COMMAND CXAsm -a 65ce02 -f hexstr -e "ldz #$12" -e "lda (z:$34),z" -e "phw #$1234")
+    set_tests_properties(cxasm.mos65ce02 PROPERTIES PASS_REGULAR_EXPRESSION "^A312B234F43412\n$")
+    add_test(NAME cxasm.huc6280
+        COMMAND CXAsm -a huc6280 -f hexstr -e "st0 #$12" -e "tst #$34,z:$56"
+            -e "tii a:$1234,a:$5678,#$9abc")
+    set_tests_properties(cxasm.huc6280 PROPERTIES PASS_REGULAR_EXPRESSION "^03128334567334127856BC9A\n$")
+    # Burke/Simpson HD6309 references, independently checked by ASL and decoders.
+    add_test(NAME cxasm.hd6309_registers
+        COMMAND CXAsm -a hd6309 -f hexstr -e "lde #$12" -e "ldf #$34"
+            -e "ldw #$5678" -e "ldq #$89abcdef")
+    set_tests_properties(cxasm.hd6309_registers PROPERTIES PASS_REGULAR_EXPRESSION "^11861211C63410865678CD89ABCDEF\n$")
+    add_test(NAME cxasm.hd6309_controls
+        COMMAND CXAsm -a hd6309 -f hexstr -e "tfm x+,y+" -e "band a,2,7,<$12"
+            -e "lda e,x" -e "lda ,w" -e "lda [,w]" -e "lda ,w++" -e "tfr w,v")
+    set_tests_properties(cxasm.hd6309_controls PROPERTIES PASS_REGULAR_EXPRESSION "^11381211305712A687A68FA690A6CF1F67\n$")
+    # Zilog UM0077: unprefixed ADL widths and suffix/index operations.
+    add_test(NAME cxasm.ez80
+        COMMAND CXAsm -a ez80 -f hexstr -e "ld hl,0x3456" -e "lea ix,iy-2" -e "pea ix+1")
+    set_tests_properties(cxasm.ez80 PROPERTIES PASS_REGULAR_EXPRESSION "^215634ED54FEED6501\n$")
+    add_test(NAME cxasm.ez80_adl
+        COMMAND CXAsm -a ez80-adl -f hexstr -e "ld hl,0x123456" -e "ld.sis hl,0x3456")
+    set_tests_properties(cxasm.ez80_adl PROPERTIES PASS_REGULAR_EXPRESSION "^2156341240215634\n$")
+    add_test(NAME cxasm.ez80_state
+        COMMAND CXAsm -a ez80 -f hexstr -e ".adl 1" -e "ld hl,0x123456"
+            -e ".adl 0" -e "ld hl,0x3456")
+    set_tests_properties(cxasm.ez80_state PROPERTIES PASS_REGULAR_EXPRESSION "^21563412215634\n$")
     add_test(NAME cxasm.c_array
         COMMAND CXAsm -f c --var code -e "nop")
     set_tests_properties(cxasm.c_array PROPERTIES
@@ -331,6 +450,52 @@ if(BUILD_TESTING)
         COMMAND CXAsm -e "nop" -e "bogus eax")
     set_tests_properties(cxasm.syntax_error_line PROPERTIES
         PASS_REGULAR_EXPRESSION "<command-line>:2:")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/mos65xx_disabled.cmake")
+        add_test(NAME cxasm.mos65xx_disabled
+            COMMAND "${CMAKE_COMMAND}"
+                "-DSOURCE_DIR:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DXXASM_SOURCE_DIR:PATH=${XXASM_SOURCE_DIR}"
+                "-DCDISASM_SOURCE_DIR:PATH=${XXASM_CDISASM_SOURCE_DIR}"
+                "-DXXFCLIB_SOURCE_DIR:PATH=${XXASM_XXFCLIB_SOURCE_DIR}"
+                "-DWORK_DIR:PATH=${CMAKE_CURRENT_BINARY_DIR}/mos65xx-disabled"
+                "-DGENERATOR=${CMAKE_GENERATOR}"
+                "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mos65xx_disabled.cmake")
+        set_tests_properties(cxasm.mos65xx_disabled PROPERTIES LABELS "mos65xx;package" RUN_SERIAL TRUE TIMEOUT 1200)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/z80_disabled.cmake")
+        add_test(NAME cxasm.z80_disabled
+            COMMAND "${CMAKE_COMMAND}"
+                "-DSOURCE_DIR:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DXXASM_SOURCE_DIR:PATH=${XXASM_SOURCE_DIR}"
+                "-DCDISASM_SOURCE_DIR:PATH=${XXASM_CDISASM_SOURCE_DIR}"
+                "-DXXFCLIB_SOURCE_DIR:PATH=${XXASM_XXFCLIB_SOURCE_DIR}"
+                "-DWORK_DIR:PATH=${CMAKE_CURRENT_BINARY_DIR}/z80-disabled"
+                "-DGENERATOR=${CMAKE_GENERATOR}"
+                "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/z80_disabled.cmake")
+        set_tests_properties(cxasm.z80_disabled PROPERTIES LABELS "z80;package" RUN_SERIAL TRUE TIMEOUT 1200)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/m680x_disabled.cmake")
+        add_test(NAME cxasm.m680x_disabled
+            COMMAND "${CMAKE_COMMAND}"
+                "-DSOURCE_DIR:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DXXASM_SOURCE_DIR:PATH=${XXASM_SOURCE_DIR}"
+                "-DCDISASM_SOURCE_DIR:PATH=${XXASM_CDISASM_SOURCE_DIR}"
+                "-DXXFCLIB_SOURCE_DIR:PATH=${XXASM_XXFCLIB_SOURCE_DIR}"
+                "-DWORK_DIR:PATH=${CMAKE_CURRENT_BINARY_DIR}/m680x-disabled"
+                "-DGENERATOR=${CMAKE_GENERATOR}"
+                "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/m680x_disabled.cmake")
+        set_tests_properties(cxasm.m680x_disabled PROPERTIES LABELS "m680x;package" RUN_SERIAL TRUE TIMEOUT 1200)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/retro_extensions.cmake")
+        add_test(NAME cxasm.retro_extensions
+            COMMAND "${CMAKE_COMMAND}"
+                "-DCXASM=$<TARGET_FILE:CXAsm>"
+                "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/retro-extensions"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/retro_extensions.cmake")
+    endif()
     # The file-based workflow test lives in the development tree only.
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.cmake")
         add_test(NAME cxasm.workflow

@@ -72,7 +72,11 @@ static void cxa_usage(FILE *stream)
             "                           e500v2, e500mc, e5500, e6500, 476, vle,\n"
             "                           e200z0/z0h/z3/z4/z6/z7, a2, a2qpx,\n"
             "                           e200z425bn3 (LSP), e200z710n3 (EFPU2/MPU),\n"
-            "                           spu, cell-spu, spu12-dp, ...;\n"
+            "                           spu, cell-spu, spu12-dp, 6502, 6502-undoc, 65c02, r65c02,\n"
+            "                           w65c02s, 65816, 65802, 65ce02, huc6280, z80, z80-undoc,\n"
+            "                           8080, 8085, z180, hd64180, sm83, ez80, ez80-adl,\n"
+            "                           6800, 6801, 6803, hd6301, hd6303, 6805, 68hc05,\n"
+            "                           68hc08, 68hcs08, 6809, hd6309, 68hc11, 68hc12;\n"
             "                           see --list-architectures\n"
             "      --org ADDRESS        Default origin (decimal or 0x hex)\n"
             "      --encoding MODE      shortest (default) or longest\n"
@@ -91,6 +95,14 @@ static void cxa_usage(FILE *stream)
             "e200z0/z0h and exact MPC5777M cores select VLE; other e200 cores use 'isa vle'.\n"
             "SPU is separate from PowerPC: $0..$127 registers and always BE instructions.\n"
             "cell-spu adds MFC channel names; spu12-dp adds optional ISA 1.2 DP operations.\n"
+            "Z80-family defaults to Zilog syntax; .syntax intel selects 8080/8085 Intel mnemonics.\n"
+            "M680X uses fixed big endian; 6809/hd6309 .dp declares direct-page context.\n"
+            "MOS uses fixed little endian; 65816/65802 .native/.emulation/.a8/.a16/.i8/.i16 declare widths.\n"
+            "65CE02 adds Z/base-page forms; HuC6280 adds seven-byte transfers and one-byte BRK.\n"
+            "eZ80 .adl 0/1 declares 16/24-bit mode; suffixes select instruction widths.\n"
+            "6502-undoc (6510 alias), z80-undoc and HD6309 extensions are community-documented,\n"
+            "not manufacturer-documented; the same qualification applies to non-one-hot TAM/TMA masks.\n"
+            "Validation keeps mnemonic witnesses separate from raw directives plus two decoders.\n"
             "No executable headers, relocations or object files are produced.\n",
             CXASM_APPLICATION_NAME, CXASM_APPLICATION_NAME);
 }
@@ -292,9 +304,9 @@ static int cxa_run(int argc, char **argv)
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--version")) {
-            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
+            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s, MOS65XX %s, Z80 %s, M680X %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
                    xxasm_version_string(), xxasm_has_extra_opcodes() ? "on" : "off", xxasm_has_mips() ? "on" : "off", xxasm_has_m68k() ? "on" : "off",
-                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", cdisasm_version_string());
+                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", xxasm_has_mos65xx() ? "on" : "off", xxasm_has_z80() ? "on" : "off", xxasm_has_m680x() ? "on" : "off", cdisasm_version_string());
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--list-architectures")) {
@@ -305,6 +317,9 @@ static int cxa_run(int argc, char **argv)
             printf("MIPS names also accept an \"el\" (little-endian) or \"eb\" (big-endian) suffix.\n");
             printf("PowerPC names accept a \"le\" suffix for little endian; VLE instruction storage is always big endian.\n");
             printf("SPU profiles are separate from PowerPC and always use big-endian instruction storage.\n");
+            printf("MOS profiles use little-endian operands/data and explicit 65816 width declarations.\n");
+            printf("Z80-family profiles use little-endian operands/data; Intel mnemonics require .syntax intel on 8080/8085.\n");
+            printf("M680X profiles use big-endian operands/data; 6809 .dp declares direct-page context.\n");
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--list-formats")) {
