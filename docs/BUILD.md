@@ -47,3 +47,17 @@ Use the same preset for all three commands. To install a Ninja build, run
 The `CXAsm` build target links its dependencies statically. CTest runs the
 registered command-line tests. A development tree with `tests/` also enables
 the file-based tests.
+
+## Package a release build
+
+The packaging scripts require Python 3 and a compiled Release build. Pass the
+CMake build directory and a new destination directory.
+
+| Platform | Command |
+| --- | --- |
+| Linux | `bash packaging/linux.sh build/release release/linux` |
+| Windows | `packaging\windows.bat build\msvc-x64 release\windows` |
+
+The package puts the executable in `bin/` and documentation and license notices
+in `share/`. The [Beta prerelease](https://github.com/horsicq/CXAsm/releases/tag/Beta)
+is updated after successful Linux and Windows builds and tests on `master`.

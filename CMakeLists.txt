@@ -106,7 +106,10 @@ endif()
 install(TARGETS CXAsm RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES README.md LICENSE
     DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/CXAsm")
+install(DIRECTORY docs/
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/CXAsm/docs")
 foreach(_cxa_notice
+        "${XXASM_SOURCE_DIR}/LICENSE"
         "${XXASM_SOURCE_DIR}/THIRD_PARTY_NOTICES.md")
     if(EXISTS "${_cxa_notice}")
         install(FILES "${_cxa_notice}"
@@ -128,6 +131,10 @@ foreach(_cxa_dep cdisasm xxfclib)
         install(FILES "${_cxa_dep_dir}/LICENSE"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/CXAsm/licenses"
             RENAME ${_cxa_dep}-LICENSE)
+    endif()
+    if(IS_DIRECTORY "${_cxa_dep_dir}/LICENSES")
+        install(DIRECTORY "${_cxa_dep_dir}/LICENSES/"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/CXAsm/licenses/${_cxa_dep}/LICENSES")
     endif()
 endforeach()
 unset(_cxa_dep)
