@@ -95,9 +95,10 @@ for channels, local labels, address fragments and local-store wrapping rules.
 Select `6502`, common `65c02`, `r65c02`, `w65c02s`, `65816`, `65802`,
 `65ce02` or `huc6280` with `--arch` or a source `processor` directive. Encodings and data are little
 endian. 65802 retains logical 24-bit bank calculations with a 16-bit physical
-address bus. Opt-in `6502-undoc` (`6510` alias) is community-documented, not
-manufacturer-documented, and adds all 105 undocumented NMOS opcode cells, including
-JAM and unstable encodings. Documented profile decoding is unchanged.
+address bus. The `6502` profile enables all 105 undocumented NMOS opcode cells
+by default, including JAM and unstable encodings. These are community-documented,
+not manufacturer-documented. Use `--no-undocumented` or `.undocumented off`
+to disable them.
 Rockwell bit operations and WDC WAI/STP remain specific to their profiles.
 
 ```asm
@@ -125,7 +126,7 @@ cxasm -a 6502 -f hexstr -e 'lda #$12' -e 'sta z:$34'
 cxasm -a 65816 -e '.native' -e '.a16' -e 'lda #$1234'
 ```
 
-The nine MOS profiles cover 4,101 form/state tuples with exact internal
+Retained MOS audits cover 4,101 form/state tuples with exact internal
 round trips. All 490 added 65CE02/HuC6280 opcode/profile tuples have exact
 independent mnemonic witnesses. The six earlier documented profiles retain
 3,315 mnemonic witnesses and 40 WDC reserved-NOP witnesses from independent raw-data assembly plus two decoders.
@@ -143,19 +144,21 @@ The documented Z80 family is available through `--arch z80`, `8080`, `8085`,
 `z180`, `hd64180` and `sm83` (`gbz80`/`lr35902`). Source defaults to Zilog syntax;
 use `.syntax intel` for Intel 8080/8085 mnemonics. AF' works in source and `-e`
 arguments. These profiles use fixed little-endian operands/data and 16-bit
-addresses. SM83 STOP emits `10 00`. Opt-in `z80-undoc` is
-community-documented, not manufacturer-documented. `ez80` and `ez80-adl`
+addresses. SM83 STOP emits `10 00`. The `z80` profile enables its supported
+undocumented opcodes by default. These have community documentation rather than
+manufacturer documentation; `--no-undocumented` or `.undocumented off` disables
+them. `ez80` and `ez80-adl`
 select Z80 mode and 24-bit ADL mode. `.adl 0/1` declares mode without emitting
 instructions; `.s/.l/.is/.il` and combined `.sis/.lis/.sil/.lil` suffixes
 select per-instruction widths. Unknown MBASE values are not inferred. The
 profiles include qualified F91 transfers, without promising them on earlier
 derivatives; source-illegal suffixes and repeated mode/index prefixes reject.
 
-The seven earlier profiles cover 4,924 tuples; eZ80 adds 9,196 profile/mode
+Retained earlier audits cover 4,924 tuples; eZ80 adds 9,196 profile/mode
 tuples with exact round trips. Its 4,598 distinct mode/forms have 4,578
 mnemonic witnesses and 20 raw-data/two-decoder witnesses. All 3,150 earlier
 documented tuples have independent witnesses, including six ED63/ED6B raw-data/two-decoder witnesses.
-The opt-in profile adds 1,076 qualified cells: index halves, SLL/SL1,
+The undocumented Z80 set includes 1,076 qualified cells: index halves, SLL/SL1,
 indexed-CB copies, IN/OUT variants, ED mirrors/NOPs and single ignored DD/FD
 prefixes. Six ED cells and repeated/ED-prefix chains remain excluded. Exact
 selectors such as `neg.oped4c` and `nop.opdd00` preserve alternate bytes.

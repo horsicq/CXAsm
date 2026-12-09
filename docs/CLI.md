@@ -16,6 +16,8 @@ Use `-` to read standard input.
 | `-a NAME`, `--arch NAME` | Select a processor. Defaults to `x86`. Aliases are `-p` and `--processor`. |
 | `--org ADDRESS` | Set the default origin. Use decimal or hexadecimal with a `0x` prefix. |
 | `--encoding MODE` | Choose `shortest` (default) or `longest`. |
+| `--undocumented` | Enable supported undocumented opcodes (default). |
+| `--no-undocumented` | Disable catalog-gated undocumented opcodes. |
 | `-o FILE`, `--output FILE` | Write to a file. The default destination is standard output. |
 | `-f NAME`, `--format NAME` | Select an output format from the table below. |
 | `--var NAME` | Name the variable in C or Python output. Defaults to `shellcode`. |
@@ -28,6 +30,11 @@ Use `-` to read standard input.
 Source directives such as `processor`, `bits`, `endian`, `isa`, `org`, and
 `encoding` can override the command-line defaults. See the
 [architecture reference](ARCHITECTURES.md) for profile-specific rules.
+
+Supported undocumented opcodes are enabled on the base processor profiles,
+including `6502` and `z80`. Use `.undocumented off` or `.undocumented on` in
+source to override the command-line setting. A new `processor` directive
+restores that setting; CPU and mode restrictions still apply.
 
 ## Output formats
 

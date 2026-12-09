@@ -359,27 +359,52 @@ if(BUILD_TESTING)
     add_test(NAME cxasm.sm83 COMMAND CXAsm -a sm83 -f hexstr -e "stop" -e "swap a" -e "ldh (0x12),a" -e "ld hl,sp-2")
     set_tests_properties(cxasm.sm83 PROPERTIES PASS_REGULAR_EXPRESSION "^1000CB37E012F8FE\n$")
     add_test(NAME cxasm.z80_architectures COMMAND CXAsm --list-architectures)
-    set_tests_properties(cxasm.z80_architectures PROPERTIES PASS_REGULAR_EXPRESSION "z80.*z80-undoc.*8080.*8085.*z180.*hd64180.*sm83")
+    set_tests_properties(cxasm.z80_architectures PROPERTIES PASS_REGULAR_EXPRESSION "z80.*8080.*8085.*z180.*hd64180.*sm83")
     # MOS/WDC manufacturer opcode maps; declarations do not emit REP/SEP.
     add_test(NAME cxasm.mos6502
         COMMAND CXAsm -a 6502 -f hexstr -e "lda #$12" -e "sta z:$34" -e "brk #$56")
     set_tests_properties(cxasm.mos6502 PROPERTIES PASS_REGULAR_EXPRESSION "^A91285340056\n$")
-    # Community-documented, not manufacturer-documented NMOS/Z80 profiles.
+    # Supported undocumented NMOS/Z80 opcodes use the base processor profiles.
     add_test(NAME cxasm.mos6502_undoc
-        COMMAND CXAsm -a 6502-undoc -f hexstr -e "slo z:$12" -e "lax z:$34" -e "jam.op02")
+        COMMAND CXAsm -a 6502 -f hexstr -e "slo z:$12" -e "lax z:$34" -e "jam.op02")
     set_tests_properties(cxasm.mos6502_undoc PROPERTIES PASS_REGULAR_EXPRESSION "^0712A73402\n$")
-    add_test(NAME cxasm.mos6510_alias
-        COMMAND CXAsm -a 6510 -f hexstr -e "sbc.opeb #$12" -e "nop.op1a")
-    set_tests_properties(cxasm.mos6510_alias PROPERTIES PASS_REGULAR_EXPRESSION "^EB121A\n$")
+    add_test(NAME cxasm.mos6502_undoc_encodings
+        COMMAND CXAsm -a 6502 -f hexstr -e "sbc.opeb #$12" -e "nop.op1a")
+    set_tests_properties(cxasm.mos6502_undoc_encodings PROPERTIES PASS_REGULAR_EXPRESSION "^EB121A\n$")
     add_test(NAME cxasm.z80_undoc
-        COMMAND CXAsm -a z80-undoc -f hexstr -e "ld ixh,0x12" -e "sll b" -e "rlc (iy-2),c")
+        COMMAND CXAsm -a z80 -f hexstr -e "ld ixh,0x12" -e "sll b" -e "rlc (iy-2),c")
     set_tests_properties(cxasm.z80_undoc PROPERTIES PASS_REGULAR_EXPRESSION "^DD2612CB30FDCBFE01\n$")
     add_test(NAME cxasm.z80_undoc_mirrors
-        COMMAND CXAsm -a z80-undoc -f hexstr -e "neg.oped4c" -e "retn.oped55" -e "im.oped76 1" -e "nop.opdd00")
+        COMMAND CXAsm -a z80 -f hexstr -e "neg.oped4c" -e "retn.oped55" -e "im.oped76 1" -e "nop.opdd00")
     set_tests_properties(cxasm.z80_undoc_mirrors PROPERTIES PASS_REGULAR_EXPRESSION "^ED4CED55ED76DD00\n$")
     add_test(NAME cxasm.z80_undoc_io
-        COMMAND CXAsm -a z80-undoc -f hexstr -e "out (c),0" -e "in f,(c)" -e "in (c)")
+        COMMAND CXAsm -a z80 -f hexstr -e "out (c),0" -e "in f,(c)" -e "in (c)")
     set_tests_properties(cxasm.z80_undoc_io PROPERTIES PASS_REGULAR_EXPRESSION "^ED71ED70ED70\n$")
+    # The last opcode-policy option wins and survives processor selection.
+    foreach(_cxa_cpu IN ITEMS x86 6502 z80)
+        if(_cxa_cpu STREQUAL "x86")
+            set(_cxa_instruction "salc")
+            set(_cxa_bytes "D6")
+        elseif(_cxa_cpu STREQUAL "6502")
+            set(_cxa_instruction "slo z:$12")
+            set(_cxa_bytes "0712")
+        else()
+            set(_cxa_instruction "sll b")
+            set(_cxa_bytes "CB30")
+        endif()
+        add_test(NAME cxasm.${_cxa_cpu}_undocumented_enabled
+            COMMAND CXAsm --no-undocumented -a ${_cxa_cpu} --undocumented
+                -f hexstr -e "${_cxa_instruction}")
+        set_tests_properties(cxasm.${_cxa_cpu}_undocumented_enabled PROPERTIES
+            PASS_REGULAR_EXPRESSION "^${_cxa_bytes}\n$")
+        add_test(NAME cxasm.${_cxa_cpu}_undocumented_disabled
+            COMMAND CXAsm --undocumented --no-undocumented -a ${_cxa_cpu}
+                -e "${_cxa_instruction}")
+        set_tests_properties(cxasm.${_cxa_cpu}_undocumented_disabled PROPERTIES WILL_FAIL TRUE)
+    endforeach()
+    unset(_cxa_cpu)
+    unset(_cxa_instruction)
+    unset(_cxa_bytes)
     add_test(NAME cxasm.mos65c02
         COMMAND CXAsm -a 65c02 -f hexstr -e "stz z:$12" -e "bra *")
     set_tests_properties(cxasm.mos65c02 PROPERTIES PASS_REGULAR_EXPRESSION "^641280FE\n$")
@@ -416,7 +441,7 @@ if(BUILD_TESTING)
         COMMAND CXAsm -a 65802 -f hexstr -e ".native" -e ".a16" -e "lda #$1234" -e "jml f:$123456")
     set_tests_properties(cxasm.mos65802 PROPERTIES PASS_REGULAR_EXPRESSION "^A934125C563412\n$")
     add_test(NAME cxasm.mos_architectures COMMAND CXAsm --list-architectures)
-    set_tests_properties(cxasm.mos_architectures PROPERTIES PASS_REGULAR_EXPRESSION "6502.*6502-undoc.*65c02.*r65c02.*w65c02s.*65816.*65802.*65ce02.*huc6280")
+    set_tests_properties(cxasm.mos_architectures PROPERTIES PASS_REGULAR_EXPRESSION "6502.*65c02.*r65c02.*w65c02s.*65816.*65802.*65ce02.*huc6280")
     # CSG65CE02 datasheet and Hudson HuC6280 software manual.
     add_test(NAME cxasm.mos65ce02
         COMMAND CXAsm -a 65ce02 -f hexstr -e "ldz #$12" -e "lda (z:$34),z" -e "phw #$1234")

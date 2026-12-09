@@ -72,14 +72,16 @@ static void cxa_usage(FILE *stream)
             "                           e500v2, e500mc, e5500, e6500, 476, vle,\n"
             "                           e200z0/z0h/z3/z4/z6/z7, a2, a2qpx,\n"
             "                           e200z425bn3 (LSP), e200z710n3 (EFPU2/MPU),\n"
-            "                           spu, cell-spu, spu12-dp, 6502, 6502-undoc, 65c02, r65c02,\n"
-            "                           w65c02s, 65816, 65802, 65ce02, huc6280, z80, z80-undoc,\n"
+            "                           spu, cell-spu, spu12-dp, 6502, 65c02, r65c02,\n"
+            "                           w65c02s, 65816, 65802, 65ce02, huc6280, z80,\n"
             "                           8080, 8085, z180, hd64180, sm83, ez80, ez80-adl,\n"
             "                           6800, 6801, 6803, hd6301, hd6303, 6805, 68hc05,\n"
             "                           68hc08, 68hcs08, 6809, hd6309, 68hc11, 68hc12;\n"
             "                           see --list-architectures\n"
             "      --org ADDRESS        Default origin (decimal or 0x hex)\n"
             "      --encoding MODE      shortest (default) or longest\n"
+            "      --undocumented       Enable supported undocumented opcodes (default)\n"
+            "      --no-undocumented    Disable catalog-gated undocumented opcodes\n"
             "  -o, --output FILE        Write output to FILE instead of standard output\n"
             "  -f, --format NAME        Output format; see --list-formats\n"
             "      --var NAME           Variable name for c/python formats (default shellcode)\n"
@@ -90,6 +92,7 @@ static void cxa_usage(FILE *stream)
             "      --version            Print version information\n"
             "\n"
             "Source directives (processor, bits, endian, isa, org, encoding) override options.\n"
+            "Use .undocumented on/off to override the opcode policy in source.\n"
             "MIPS branch and jump operands are absolute addresses; delay slots are not filled.\n"
             "PowerPC names default to big endian; append le for little endian. VLE code is BE.\n"
             "e200z0/z0h and exact MPC5777M cores select VLE; other e200 cores use 'isa vle'.\n"
@@ -100,7 +103,7 @@ static void cxa_usage(FILE *stream)
             "MOS uses fixed little endian; 65816/65802 .native/.emulation/.a8/.a16/.i8/.i16 declare widths.\n"
             "65CE02 adds Z/base-page forms; HuC6280 adds seven-byte transfers and one-byte BRK.\n"
             "eZ80 .adl 0/1 declares 16/24-bit mode; suffixes select instruction widths.\n"
-            "6502-undoc (6510 alias), z80-undoc and HD6309 extensions are community-documented,\n"
+            "Undocumented 6502/Z80 opcodes and HD6309 extensions are community-documented,\n"
             "not manufacturer-documented; the same qualification applies to non-one-hot TAM/TMA masks.\n"
             "Validation keeps mnemonic witnesses separate from raw directives plus two decoders.\n"
             "No executable headers, relocations or object files are produced.\n",
@@ -320,6 +323,7 @@ static int cxa_run(int argc, char **argv)
             printf("MOS profiles use little-endian operands/data and explicit 65816 width declarations.\n");
             printf("Z80-family profiles use little-endian operands/data; Intel mnemonics require .syntax intel on 8080/8085.\n");
             printf("M680X profiles use big-endian operands/data; 6809 .dp declares direct-page context.\n");
+            printf("Supported undocumented opcodes are enabled by default; use --no-undocumented to disable them.\n");
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--list-formats")) {
@@ -329,6 +333,10 @@ static int cxa_run(int argc, char **argv)
             goto done;
         } else if (!strcmp(arg, "-q") || !strcmp(arg, "--quiet")) {
             quiet = true;
+        } else if (!strcmp(arg, "--undocumented")) {
+            options.flags &= ~XXASM_FLAG_NO_UNDOCUMENTED;
+        } else if (!strcmp(arg, "--no-undocumented")) {
+            options.flags |= XXASM_FLAG_NO_UNDOCUMENTED;
         } else if (!strcmp(arg, "-a") || !strcmp(arg, "--arch") || !strcmp(arg, "-p") || !strcmp(arg, "--processor")) {
             CXA_NEED_VALUE();
             if (!xxasm_options_set_processor(&options, !strcmp(value, "i386") ? "x86" : value)) {
