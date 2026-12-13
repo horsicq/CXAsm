@@ -210,3 +210,18 @@ cdisasm on class, length and applicable operands. The 46 earlier documented
 aliases and 20 distinct eZ80 mode/forms meet that rule; raw directives earn
 no mnemonic-assembly credit and never substitute for implemented instructions.
 See xxasm [retro_coverage.md](https://github.com/horsicq/xxasm/blob/master/docs/retro_coverage.md) for the evidence and remaining boundaries.
+
+## Visual Basic P-code (optional)
+
+`vb5pcode` and `vb6pcode` assemble one raw procedure when a compatible xxbyte
+backend is enabled. Origin must be zero; labels are uint16 procedure offsets.
+Exact opcode and literal selectors preserve aliases and float/UI1 bits. No PE
+container, runtime, constant pool or relocation construction is provided.
+See [VB P-code](VB_PCODE.md). The independent operand-handler and VB5 event
+audits remain unfinished; catalog round trips are shared-decoder checks.
+Absent xxbyte automatically disables both processors, including in published builds.
+
+## IA-64 status
+
+IA-64 assembly is not implemented. The partial decoder in cdisasm does not
+make IA-64 available through CXAsm’s processor registry.

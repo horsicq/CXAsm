@@ -67,6 +67,8 @@ if(NOT TARGET xxasm::xxasm)
         set(XXASM_BUILD_SAMPLES OFF)
         set(XXASM_BUILD_TESTS OFF)
         set(XXASM_INSTALL OFF)
+        option(CXASM_USE_VBPCODE "Use an available xxasm VB P-code backend" ON)
+        set(XXASM_USE_VBPCODE ${CXASM_USE_VBPCODE})
         set(XXASM_USE_EXTRA_OPCODES ON)
         set(XXASM_ENABLE_MIPS ON)
         set(XXASM_ENABLE_M68K ON)
@@ -536,5 +538,13 @@ if(BUILD_TESTING)
                 "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/tests"
                 "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/tests"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.cmake")
+    endif()
+endif()
+
+if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/vbpcode.py")
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME cxasm.vbpcode COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/vbpcode.py" $<TARGET_FILE:CXAsm>)
     endif()
 endif()

@@ -108,6 +108,7 @@ static void cxa_usage(FILE *stream)
             "Validation keeps mnemonic witnesses separate from raw directives plus two decoders.\n"
             "No executable headers, relocations or object files are produced.\n",
             CXASM_APPLICATION_NAME, CXASM_APPLICATION_NAME);
+    if (xxasm_has_vbpcode()) fprintf(stream, "VB: vb5pcode/vb6pcode emit one raw procedure at origin zero; numeric pool indices.\n");
 }
 
 static bool cxa_find_format(const char *name, cxa_format *format)
@@ -307,9 +308,9 @@ static int cxa_run(int argc, char **argv)
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--version")) {
-            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s, MOS65XX %s, Z80 %s, M680X %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
+            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s, MOS65XX %s, Z80 %s, M680X %s, VB P-code %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
                    xxasm_version_string(), xxasm_has_extra_opcodes() ? "on" : "off", xxasm_has_mips() ? "on" : "off", xxasm_has_m68k() ? "on" : "off",
-                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", xxasm_has_mos65xx() ? "on" : "off", xxasm_has_z80() ? "on" : "off", xxasm_has_m680x() ? "on" : "off", cdisasm_version_string());
+                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", xxasm_has_mos65xx() ? "on" : "off", xxasm_has_z80() ? "on" : "off", xxasm_has_m680x() ? "on" : "off", xxasm_has_vbpcode() ? "on" : "off", cdisasm_version_string());
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--list-architectures")) {
@@ -322,6 +323,7 @@ static int cxa_run(int argc, char **argv)
             printf("SPU profiles are separate from PowerPC and always use big-endian instruction storage.\n");
             printf("MOS profiles use little-endian operands/data and explicit 65816 width declarations.\n");
             printf("Z80-family profiles use little-endian operands/data; Intel mnemonics require .syntax intel on 8080/8085.\n");
+            if (xxasm_has_vbpcode()) printf("vb5pcode/vb6pcode emit one raw procedure; origin must be zero.\n");
             printf("M680X profiles use big-endian operands/data; 6809 .dp declares direct-page context.\n");
             printf("Supported undocumented opcodes are enabled by default; use --no-undocumented to disable them.\n");
             status = 0;
