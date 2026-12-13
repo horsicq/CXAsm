@@ -62,5 +62,15 @@ IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
 Write `;;` for stops; there is no dependency scheduler. See [architectures](docs/ARCHITECTURES.md). Optional VB P-code support
 remains subject to the independent operand-audit limits in [VB P-code](docs/VB_PCODE.md).
 
-VB operand review covers 368 handlers / 728 mappings; 1,151 handlers / 1,568
+VB operand review covers 422 handlers / 802 mappings; 1,097 handlers / 1,494
 mappings remain pending. See [VB review limits](docs/VB_PCODE.md).
+
+Q2–Q3 also harden VB import/pointer bounds and complete UTF16 member-name
+presentation. ParmAry1St's second operand is now a signed element index in both
+modes; `ParmAry1St.opFC8F arg_0, -1` preserves bytes `FC 8F 00 00 FF FF`.
+The remaining 1,494 mappings require helper/cursor/exception and variable-list
+review. Ordinary STOP trimming, ASCII code-page presentation, external typelib/
+private names and independent compiler-produced samples remain limitations.
+IA-64 enforces the shared AR/CR/unit/write-back restrictions and operand-sensitive
+IIB0/1 availability. Legacy nop.i/break.i MLX aliases are supported; complete
+reserved-field/native-profile review and dependency scheduling remain open.
