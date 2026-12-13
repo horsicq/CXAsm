@@ -108,6 +108,7 @@ static void cxa_usage(FILE *stream)
             "Validation keeps mnemonic witnesses separate from raw directives plus two decoders.\n"
             "No executable headers, relocations or object files are produced.\n",
             CXASM_APPLICATION_NAME, CXASM_APPLICATION_NAME);
+    if (xxasm_has_ia64()) fprintf(stream, "IA-64: explicit { .mii ... } bundles or automatic packing; write ;; for stops.\n");
     if (xxasm_has_vbpcode()) fprintf(stream, "VB: vb5pcode/vb6pcode emit one raw procedure at origin zero; numeric pool indices.\n");
 }
 
@@ -308,9 +309,9 @@ static int cxa_run(int argc, char **argv)
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--version")) {
-            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s, MOS65XX %s, Z80 %s, M680X %s, VB P-code %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
+            printf("%s %s\nxxasm %s (extra opcodes %s, MIPS %s, M68K %s, PPC %s, SPU %s, MOS65XX %s, Z80 %s, M680X %s, IA64 %s, VB P-code %s)\ncdisasm %s\n", CXASM_APPLICATION_NAME, CXASM_APPLICATION_VERSION,
                    xxasm_version_string(), xxasm_has_extra_opcodes() ? "on" : "off", xxasm_has_mips() ? "on" : "off", xxasm_has_m68k() ? "on" : "off",
-                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", xxasm_has_mos65xx() ? "on" : "off", xxasm_has_z80() ? "on" : "off", xxasm_has_m680x() ? "on" : "off", xxasm_has_vbpcode() ? "on" : "off", cdisasm_version_string());
+                   xxasm_has_ppc() ? "on" : "off", xxasm_has_spu() ? "on" : "off", xxasm_has_mos65xx() ? "on" : "off", xxasm_has_z80() ? "on" : "off", xxasm_has_m680x() ? "on" : "off", xxasm_has_ia64() ? "on" : "off", xxasm_has_vbpcode() ? "on" : "off", cdisasm_version_string());
             status = 0;
             goto done;
         } else if (!strcmp(arg, "--list-architectures")) {

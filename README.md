@@ -53,9 +53,14 @@ xxbyte automatically disables it even when requested ON. Registry, help and
 version output report effective availability. Input works through files, stdin
 or repeated `-e`; output is one raw procedure at origin zero, without PE/pool
 metadata. Numeric indices and xxbyte exact `.opHH`/`.opHHHH`, `bits16/32/64`
-syntax preserve aliases and literal bits. Handler/event auditing remains
-incomplete; no runtime execution or real-program round-trip claim is made.
+syntax preserve aliases and literal bits. Intrinsic event tables are independently validated for each mode. The full
+operand-handler audit remains incomplete; no runtime execution or real-program round-trip claim is made.
 
-IA-64 assembly is not available in this release. cdisasm’s experimental IA-64
-decoder does not provide an xxasm/CXAsm encoder. Optional VB P-code support
+IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
+`itanium9300`, `itanium9500` and `ia64-sdm23`). Explicit bundles such as
+`-e "{ .mii add r8=r9,r10; nop.i 0; nop.i 0 }"` and automatic packing are supported.
+Write `;;` for stops; there is no dependency scheduler. See [architectures](docs/ARCHITECTURES.md). Optional VB P-code support
 remains subject to the independent operand-audit limits in [VB P-code](docs/VB_PCODE.md).
+
+VB operand review covers 368 handlers / 728 mappings; 1,151 handlers / 1,568
+mappings remain pending. See [VB review limits](docs/VB_PCODE.md).

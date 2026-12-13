@@ -217,11 +217,22 @@ See xxasm [retro_coverage.md](https://github.com/horsicq/xxasm/blob/master/docs/
 backend is enabled. Origin must be zero; labels are uint16 procedure offsets.
 Exact opcode and literal selectors preserve aliases and float/UI1 bits. No PE
 container, runtime, constant pool or relocation construction is provided.
-See [VB P-code](VB_PCODE.md). The independent operand-handler and VB5 event
-audits remain unfinished; catalog round trips are shared-decoder checks.
+See [VB P-code](VB_PCODE.md). VB5/VB6 intrinsic event tables have independent runtime-backed validation.
+Independent operand review covers 368 handlers / 728 mappings; 1,151 handlers /
+1,568 mappings remain pending. Catalog round trips are shared-decoder checks.
 Absent xxbyte automatically disables both processors, including in published builds.
 
 ## IA-64 status
 
-IA-64 assembly is not implemented. The partial decoder in cdisasm does not
-make IA-64 available through CXAsm’s processor registry.
+Select `ia64` / `ia64-sdm23`, `itanium`, `itanium2`, `itanium9300` or
+`itanium9500`. Instructions occupy little-endian 16-byte bundles. Explicit
+`{ .mii ... }` and the other legal templates preserve placement; automatic
+packing preserves instruction order and inserts unit nops. Single `;` separates
+instructions, `;;` requests a stop, and `#` / `//` introduce comments.
+
+Predicates, catalog completers/aliases, `movl`, `brl`, labels and exact
+`.enc<ID>.w<HEX>.l<HEX>` selectors are supported. Branch targets must be bundle
+aligned; prediction tags can name slots. No dependency scheduling is performed.
+Native availability and static constraints follow cdisasm’s current public
+metadata; its remaining profile/operand audits are follow-up work.
+`CXASM_ENABLE_IA64=OFF` disables the embedded backend.
