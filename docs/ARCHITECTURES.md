@@ -218,8 +218,11 @@ backend is enabled. Origin must be zero; labels are uint16 procedure offsets.
 Exact opcode and literal selectors preserve aliases and float/UI1 bits. No PE
 container, runtime, constant pool or relocation construction is provided.
 See [VB P-code](VB_PCODE.md). VB5/VB6 intrinsic event tables have independent runtime-backed validation.
-Independent operand review covers 422 handlers / 802 mappings; 1,097 handlers /
-1,494 mappings remain pending. Catalog round trips are shared-decoder checks.
+Operand review covers all 2,296 mode/slot mappings and 1,519 handler entries
+for the pinned VB5/VB6 DLLs, with zero pending or undecidable mappings. V33
+completion explicitly assumes that runtime-computed buffers do not overwrite
+callee-saved register slots or return addresses unless derived from those slots;
+this is a frame-safety assumption, not a proved memory-safety property. Catalog round trips are shared-decoder checks.
 Absent xxbyte automatically disables both processors, including in published builds.
 
 ## IA-64 status
@@ -240,8 +243,8 @@ metadata; its remaining profile/operand audits are follow-up work.
 Q2–Q3 also harden VB import/pointer bounds and complete UTF16 member-name
 presentation. ParmAry1St's second operand is now a signed element index in both
 modes; `ParmAry1St.opFC8F arg_0, -1` preserves bytes `FC 8F 00 00 FF FF`.
-The remaining 1,494 mappings require helper/cursor/exception and variable-list
-review. Ordinary STOP trimming, ASCII code-page presentation, external typelib/
+The pinned-runtime operand review is complete under the stated frame-safety
+assumption; other runtime versions remain unverified. Ordinary STOP trimming, ASCII code-page presentation, external typelib/
 private names and independent compiler-produced samples remain limitations.
 IA-64 enforces the shared AR/CR/unit/write-back restrictions and operand-sensitive
 IIB0/1 availability. Legacy nop.i/break.i MLX aliases are supported; complete
