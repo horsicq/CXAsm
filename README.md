@@ -53,8 +53,9 @@ xxbyte automatically disables it even when requested ON. Registry, help and
 version output report effective availability. Input works through files, stdin
 or repeated `-e`; output is one raw procedure at origin zero, without PE/pool
 metadata. Numeric indices and xxbyte exact `.opHH`/`.opHHHH`, `bits16/32/64`
-syntax preserve aliases and literal bits. Intrinsic event tables are independently validated for each mode. The full
-operand-handler audit remains incomplete; no runtime execution or real-program round-trip claim is made.
+syntax preserve aliases and literal bits. Intrinsic event tables are independently validated for each mode. The pinned-runtime
+operand review is complete under the frame-safety assumption stated below; no runtime
+execution or real-program round-trip claim is made.
 
 IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
 `itanium9300`, `itanium9500` and `ia64-sdm23`). Explicit bundles such as
