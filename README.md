@@ -64,7 +64,8 @@ Write `;;` for stops; there is no dependency scheduler. See [architectures](docs
 remains subject to the independent operand-audit limits in [VB P-code](docs/VB_PCODE.md).
 
 Operand review covers all 2,296 mode/slot mappings and 1,519 handler entries
-for the pinned VB5/VB6 DLLs, with zero pending or undecidable mappings. V33
+for the pinned VB5/VB6 DLLs after V0–V33, with zero pending or undecidable
+mappings. V33
 completion explicitly assumes that runtime-computed buffers do not overwrite
 callee-saved register slots or return addresses unless derived from those slots;
 this is a frame-safety assumption, not a proved memory-safety property. See [VB review limits](docs/VB_PCODE.md).
@@ -76,5 +77,13 @@ The pinned-runtime operand review is complete under the stated frame-safety
 assumption; other runtime versions remain unverified. Ordinary STOP trimming, ASCII code-page presentation, external typelib/
 private names and independent compiler-produced samples remain limitations.
 IA-64 enforces the shared AR/CR/unit/write-back restrictions and operand-sensitive
-IIB0/1 availability. Legacy nop.i/break.i MLX aliases are supported; complete
-reserved-field/native-profile review and dependency scheduling remain open.
+IIB0/1 availability. Round A full-scope static/manual acceptance passes:
+123 formats, 2,812 recipes, 485 aliases and all six topics; zero pending ledger
+items. Reserved/ignored fields, PSR masks, alias source boundaries and optional
+facilities are reviewed. Native catalog checks accept 12,515 profile/unit
+tuples and reject 2,180 unavailable combinations. GNU catalog evidence is
+2,314 exact / 2,939 attempts; alias evidence is 639 / 641, with zero unexplained
+differences. The 625+2 unsupported witnesses do not block manual completion.
+Runtime state, dependency scheduling, the 2^64 unsigned compare-alias source
+endpoint and unadvertised 9000/9100/9700 profiles remain limits; no hardware
+execution is claimed.
