@@ -82,6 +82,7 @@ static void cxa_usage(FILE *stream)
             "      --encoding MODE      shortest (default) or longest\n"
             "      --undocumented       Enable supported undocumented opcodes (default)\n"
             "      --no-undocumented    Disable catalog-gated undocumented opcodes\n"
+            "      --ia64-dependency-error Treat explicit IA-64 dependencies as errors\n"
             "  -o, --output FILE        Write output to FILE instead of standard output\n"
             "  -f, --format NAME        Output format; see --list-formats\n"
             "      --var NAME           Variable name for c/python formats (default shellcode)\n"
@@ -108,7 +109,7 @@ static void cxa_usage(FILE *stream)
             "Validation keeps mnemonic witnesses separate from raw directives plus two decoders.\n"
             "No executable headers, relocations or object files are produced.\n",
             CXASM_APPLICATION_NAME, CXASM_APPLICATION_NAME);
-    if (xxasm_has_ia64()) fprintf(stream, "IA-64: explicit { .mii ... } bundles or automatic packing; write ;; for stops.\n");
+    if (xxasm_has_ia64()) fprintf(stream, "IA-64: .explicit warns about dependencies; .auto inserts supported stops.\n");
     if (xxasm_has_vbpcode()) fprintf(stream, "VB: vb5pcode/vb6pcode emit one raw procedure at origin zero; numeric pool indices.\n");
 }
 
@@ -277,6 +278,12 @@ static bool cxa_parse_u64(const char *text, uint64_t *value)
     return true;
 }
 
+static void cxa_diagnostic(const xxasm_diagnostic *diagnostic, void *user)
+{
+    fprintf(stderr, "%s:%zu: %s: %s\n", (const char *)user, diagnostic->line,
+            diagnostic->severity == XXASM_DIAGNOSTIC_ERROR ? "error" : "warning", diagnostic->message);
+}
+
 static int cxa_run(int argc, char **argv)
 {
     xxasm_options options;
@@ -336,6 +343,8 @@ static int cxa_run(int argc, char **argv)
             goto done;
         } else if (!strcmp(arg, "-q") || !strcmp(arg, "--quiet")) {
             quiet = true;
+        } else if (!strcmp(arg, "--ia64-dependency-error")) {
+            options.flags |= XXASM_FLAG_IA64_DEPENDENCY_ERROR;
         } else if (!strcmp(arg, "--undocumented")) {
             options.flags &= ~XXASM_FLAG_NO_UNDOCUMENTED;
         } else if (!strcmp(arg, "--no-undocumented")) {
@@ -415,7 +424,7 @@ static int cxa_run(int argc, char **argv)
             goto done;
         }
         source_label = input_name;
-        ok = xxasm_assemble_io(device, &options, &result, &error) != 0;
+        ok = xxasm_assemble_io_with_diagnostics(device, &options, &result, &error, cxa_diagnostic, (void *)source_label) != 0;
         if (xx_io_close(device) != 0 && ok) {
             fprintf(stderr, "%s: cannot close input '%s'\n", CXASM_APPLICATION_NAME, input_name);
             goto done;
@@ -445,7 +454,7 @@ static int cxa_run(int argc, char **argv)
             fprintf(stderr, "%s: out of memory\n", CXASM_APPLICATION_NAME);
             goto done;
         }
-        ok = xxasm_assemble(source.data, &options, &result, &error) != 0;
+        ok = xxasm_assemble_with_diagnostics(source.data, &options, &result, &error, cxa_diagnostic, (void *)source_label) != 0;
     }
     if (!ok) {
         if (error.line) fprintf(stderr, "%s:%lu: %s\n", source_label, (unsigned long)error.line, error.message);
