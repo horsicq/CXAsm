@@ -18,6 +18,7 @@ Use `-` to read standard input.
 | `--encoding MODE` | Choose `shortest` (default) or `longest`. |
 | `--undocumented` | Enable supported undocumented opcodes (default). |
 | `--no-undocumented` | Disable catalog-gated undocumented opcodes. |
+| `--ia64-dependency-error` | Treat modeled explicit IA-64 dependency conflicts as errors; the default prints warnings. |
 | `-o FILE`, `--output FILE` | Write to a file. The default destination is standard output. |
 | `-f NAME`, `--format NAME` | Select an output format from the table below. |
 | `--var NAME` | Name the variable in C or Python output. Defaults to `shellcode`. |
@@ -35,6 +36,14 @@ Supported undocumented opcodes are enabled on the base processor profiles,
 including `6502` and `z80`. Use `.undocumented off` or `.undocumented on` in
 source to override the command-line setting. A new `processor` directive
 restores that setting; CPU and mode restrictions still apply.
+
+IA-64 automatic mode adds stops for modeled dependencies and mandatory group
+boundaries. `.explicit` and braced bundles preserve their bytes and report
+warnings; `--ia64-dependency-error` makes these warnings fatal. Analysis remains
+partial and does not certify safe execution. Use `.framecheck strict`, `gnu` or
+`off` in source to select optional declared-frame bounds checks. See the
+[IA-64 status](ARCHITECTURES.md#ia-64-status) for unsupported dependency and
+execution-state checks.
 
 ## Output formats
 

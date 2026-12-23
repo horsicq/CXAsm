@@ -60,8 +60,13 @@ execution or real-program round-trip claim is made.
 IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
 `itanium9300`, `itanium9500` and `ia64-sdm23`). Explicit bundles such as
 `-e "{ .mii add r8=r9,r10; nop.i 0; nop.i 0 }"` and automatic packing are supported.
-Write `;;` for stops; there is no dependency scheduler. See [architectures](docs/ARCHITECTURES.md). Optional VB P-code support
-remains subject to the independent operand-audit limits in [VB P-code](docs/VB_PCODE.md).
+Write `;;` for explicit stops. Automatic mode inserts boundaries for modeled
+dependencies and required placement; explicit/braced code preserves bytes and
+prints warnings, or fails with `--ia64-dependency-error`. The checker is partial:
+serialization, remaining RSE effects, dynamic identities and the full exception
+matrix remain open. Source-frame declarations and `.framecheck strict` are
+supported. See [architectures](docs/ARCHITECTURES.md) and
+[VB P-code](docs/VB_PCODE.md) for coverage and limits.
 
 Operand review covers all 2,296 mode/slot mappings and 1,519 handler entries
 for the pinned VB5/VB6 DLLs after V0–V33, with zero pending or undecidable
@@ -81,9 +86,15 @@ IIB0/1 availability. Round A full-scope static/manual acceptance passes:
 123 formats, 2,812 recipes, 485 aliases and all six topics; zero pending ledger
 items. Reserved/ignored fields, PSR masks, alias source boundaries and optional
 facilities are reviewed. Native catalog checks accept 12,515 profile/unit
-tuples and reject 2,180 unavailable combinations. GNU catalog evidence is
-2,314 exact / 2,939 attempts; alias evidence is 639 / 641, with zero unexplained
-differences. The 625+2 unsupported witnesses do not block manual completion.
-Runtime state, dependency scheduling, the 2^64 unsigned compare-alias source
-endpoint and unadvertised 9000/9100/9700 profiles remain limits; no hardware
-execution is claimed.
+tuples and reject 2,180 unavailable combinations. GNU source-to-byte assembly
+is exact for 2,314 / 2,939 catalog cases and 639 / 641 alias cases. W1's five
+decoder configurations from four lineages support 2,314 catalog byte specimens
+and all 641 alias byte specimens. Final catalog classes are 1,789 GNU exact,
+zero independent-only exact, 525 witness-disagreement/manual-resolved and 625
+manual-only; aliases are 629 GNU exact and 12 witness-disagreement/manual-resolved.
+There are zero unexplained disagreements. Two GNU MLX source spellings remain
+unsupported despite their exact byte witnesses. The 625 manual-only catalog
+entries, 2^64 unsigned compare-alias source endpoint, unadvertised
+9000/9100/9700 profiles and unrecovered manual revision 327132-002 remain limits.
+NaT, privilege, PSR/RSC faults and RSE spill/fill remain execution-only;
+no IA-64 hardware execution is claimed.

@@ -17,7 +17,12 @@ this is a frame-safety assumption, not a proved memory-safety property.
 Exact assembler catalog coverage is 2,296 mode/slot round trips and 1,607
 canonical name/mode cases, including all 345 extra VB6 aliases. The 40 variable
 mode/slot mappings retain separate list-layout proofs. These shared-decoder
-checks are distinct from the runtime-derived operand review. No runtime
+checks are distinct from the runtime-derived operand review. The catalog
+makes 15,453 assembly attempts: 14,593 accepted and 860 expected rejections,
+including 766 invalid selectors and 20 VB6-only selector rejections in VB5.
+All 20 variable slots per mode (17 names, seven recipes) are represented by
+148 exact cases, 84 malformed/overflow rejection checks and 148 truncations.
+These dimensions overlap; they are not additional opcode coverage. No runtime
 execution or real-program round-trip claim is made.
 
 Q2–Q3 also harden VB import/pointer bounds and complete UTF16 member-name

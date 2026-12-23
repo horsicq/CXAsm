@@ -236,7 +236,32 @@ instructions, `;;` requests a stop, and `#` / `//` introduce comments.
 
 Predicates, catalog completers/aliases, `movl`, `brl`, labels and exact
 `.enc<ID>.w<HEX>.l<HEX>` selectors are supported. Branch targets must be bundle
-aligned; prediction tags can name slots. No dependency scheduling is performed.
+aligned; prediction tags can name slots. Automatic mode (`.auto`, the default)
+adds stops for modeled dependencies, 42 mandatory trailing-stop forms and
+leading boundaries for alloc/loadrs/flushrs. It preserves source order.
+`.explicit` and braced bundles retain written bytes and stops; dependency
+warnings name source lines, resource, conflict kind and definite/possible
+confidence. `--ia64-dependency-error` makes these conflicts fatal. Padding nops
+participate in analysis; an unsafe immutable explicit prefix must supply its
+own trailing `;;`.
+
+Dependency analysis remains partial. Serialization, hidden RSE effects beyond
+the seven proven components, dynamic indices/UNAT/rotating/banked identities,
+known-true nonzero branch paths and the full resource/exception matrix remain
+open. Successful assembly does not certify dependency-free execution.
+The retained S2 finite/catalog differential has 3,797 sources / 7,593 completed
+observations: 5,990 normalized matches, 1,603 cited differences and zero
+unexplained outcomes. One PR63 GNU automatic-mode timeout remains unavailable;
+the complete gate fails. Normalized matches do not promise identical padding.
+
+`alloc` and `.regstk i,l,o,r` declare lexical source frames; `inN`, `locN` and
+`outN` use those declared regions. `.rotr/.rotf/.rotp` declare indexed rotating
+names. `.framecheck strict` additionally checks numeric stacked GRs against a
+known frame; `.framecheck gnu` restores default GNU-style numeric behavior and
+`.framecheck off` suppresses optional frame-bound diagnostics. Static encoding
+rules always apply. No frame state is inferred through branches or calls, and
+no ELF/unwind output is created by `.proc/.endp` markers.
+
 Native availability and static constraints follow cdisasm’s public metadata,
 whose Round A static/manual review is complete under D1–D8.
 `CXASM_ENABLE_IA64=OFF` disables the embedded backend.
@@ -252,9 +277,15 @@ IIB0/1 availability. Round A full-scope static/manual acceptance passes:
 123 formats, 2,812 recipes, 485 aliases and all six topics; zero pending ledger
 items. Reserved/ignored fields, PSR masks, alias source boundaries and optional
 facilities are reviewed. Native catalog checks accept 12,515 profile/unit
-tuples and reject 2,180 unavailable combinations. GNU catalog evidence is
-2,314 exact / 2,939 attempts; alias evidence is 639 / 641, with zero unexplained
-differences. The 625+2 unsupported witnesses do not block manual completion.
-Runtime state, dependency scheduling, the 2^64 unsigned compare-alias source
-endpoint and unadvertised 9000/9100/9700 profiles remain limits; no hardware
-execution is claimed.
+tuples and reject 2,180 unavailable combinations. GNU source-to-byte assembly
+is exact for 2,314 / 2,939 catalog cases and 639 / 641 alias cases. W1's five
+decoder configurations from four lineages support 2,314 catalog byte specimens
+and all 641 alias byte specimens. Final catalog classes are 1,789 GNU exact,
+zero independent-only exact, 525 witness-disagreement/manual-resolved and 625
+manual-only; aliases are 629 GNU exact and 12 witness-disagreement/manual-resolved.
+There are zero unexplained disagreements. Two GNU MLX source spellings remain
+unsupported despite their exact byte witnesses. The 625 manual-only catalog
+entries, 2^64 unsigned compare-alias source endpoint, unadvertised
+9000/9100/9700 profiles and unrecovered manual revision 327132-002 remain limits.
+NaT, privilege, PSR/RSC faults and RSE spill/fill remain execution-only;
+no IA-64 hardware execution is claimed.
