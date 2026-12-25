@@ -63,9 +63,11 @@ IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
 Write `;;` for explicit stops. Automatic mode inserts boundaries for modeled
 dependencies and required placement; explicit/braced code preserves bytes and
 prints warnings, or fails with `--ia64-dependency-error`. Missing or misplaced
-`srlz.d`/`srlz.i` serialization is warned about, never inserted. The checker is
-partial: remaining RSE effects, dynamic identities and the full exception
-matrix remain open. Source-frame declarations and `.framecheck strict` are
+`srlz.d`/`srlz.i` serialization is warned about, never inserted. A label is a
+possible branch target: predicate and index-register knowledge is not carried
+across it. The checker is
+partial: implementation-specific RSE state, register values the source does
+not establish and the special cases the manuals leave open are not checked. Source-frame declarations and `.framecheck strict` are
 supported. See [architectures](docs/ARCHITECTURES.md) and
 [VB P-code](docs/VB_PCODE.md) for coverage and limits.
 
