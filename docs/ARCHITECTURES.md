@@ -245,14 +245,28 @@ confidence. `--ia64-dependency-error` makes these conflicts fatal. Padding nops
 participate in analysis; an unsafe immutable explicit prefix must supply its
 own trailing `;;`.
 
-Dependency analysis remains partial. Serialization, hidden RSE effects beyond
-the seven proven components, dynamic indices/UNAT/rotating/banked identities,
-known-true nonzero branch paths and the full resource/exception matrix remain
-open. Successful assembly does not certify dependency-free execution.
-The retained S2 finite/catalog differential has 3,797 sources / 7,593 completed
-observations: 5,990 normalized matches, 1,603 cited differences and zero
-unexplained outcomes. One PR63 GNU automatic-mode timeout remains unavailable;
-the complete gate fails. Normalized matches do not promise identical padding.
+Serialization is checked: automatic mode places the stops a written `srlz.d`
+or `srlz.i` needs, and any other open requirement is a warning naming the
+needed instruction. A serialization instruction is never inserted. A label is
+a join: predicate and index-register knowledge from above it is not used below
+it. Constants loaded with `movl`/`adds`/`addl` and the `alloc` frame prove or
+exclude index, region, UNAT-bit and rotating-register overlaps.
+
+Successful assembly does not certify dependency-free execution. Not checked:
+register values the source does not establish, branch targets and loop
+outcomes, implementation-specific RSE state, and the rows the manuals do not
+settle (the CR[GPTA] register number, CPUID, CR[LID] write-after-write and the
+CR[EOI]/CR[IVR] rows without a second instruction class).
+The retained S2 finite/catalog differential has 4,872 sources / 9,743 completed
+observations: 7,285 normalized matches, 2,458 cited differences and zero
+unexplained outcomes. One PR63 GNU automatic-mode observation remains
+unavailable (GNU does not terminate), so the complete gate fails. Normalized
+matches do not promise identical padding.
+
+Two design decisions are open and not made in this release: whether xxasm may
+insert `srlz` instructions (now it never does), and whether it gets directives
+that restate predicate relations or register values after a label (GNU has
+`.pred.rel` and `.reg.val`).
 
 `alloc` and `.regstk i,l,o,r` declare lexical source frames; `inN`, `locN` and
 `outN` use those declared regions. `.rotr/.rotf/.rotp` declare indexed rotating

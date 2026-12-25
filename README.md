@@ -65,9 +65,12 @@ dependencies and required placement; explicit/braced code preserves bytes and
 prints warnings, or fails with `--ia64-dependency-error`. Missing or misplaced
 `srlz.d`/`srlz.i` serialization is warned about, never inserted. A label is a
 possible branch target: predicate and index-register knowledge is not carried
-across it. The checker is
-partial: implementation-specific RSE state, register values the source does
-not establish and the special cases the manuals leave open are not checked. Source-frame declarations and `.framecheck strict` are
+across it. Not checked: implementation-specific RSE state, register values
+the source does not establish and the special cases the manuals leave open.
+Two design decisions are open and not made in this release: whether `srlz`
+may ever be inserted, and whether directives that restate predicate relations
+or register values after a label are added (GNU has `.pred.rel` and
+`.reg.val`). Source-frame declarations and `.framecheck strict` are
 supported. See [architectures](docs/ARCHITECTURES.md) and
 [VB P-code](docs/VB_PCODE.md) for coverage and limits.
 
