@@ -62,8 +62,9 @@ IA-64 assembly is available with `-a ia64` (also `itanium`, `itanium2`,
 `-e "{ .mii add r8=r9,r10; nop.i 0; nop.i 0 }"` and automatic packing are supported.
 Write `;;` for explicit stops. Automatic mode inserts boundaries for modeled
 dependencies and required placement; explicit/braced code preserves bytes and
-prints warnings, or fails with `--ia64-dependency-error`. The checker is partial:
-serialization, remaining RSE effects, dynamic identities and the full exception
+prints warnings, or fails with `--ia64-dependency-error`. Missing or misplaced
+`srlz.d`/`srlz.i` serialization is warned about, never inserted. The checker is
+partial: remaining RSE effects, dynamic identities and the full exception
 matrix remain open. Source-frame declarations and `.framecheck strict` are
 supported. See [architectures](docs/ARCHITECTURES.md) and
 [VB P-code](docs/VB_PCODE.md) for coverage and limits.
